@@ -24,7 +24,7 @@
 --ink:light-dark(#151a20,#eef1f4);--mut:light-dark(#5e6b78,#93a0ad);--faint:light-dark(#8f9aa6,#5f6b77);--card:light-dark(#ffffff,#151a20);
 --soft:light-dark(#eef1f4,#1d242c);--line:light-dark(#e3e7ec,#262e37);--house:light-dark(#9ea8b3,#4d5866);--shop:#8ea6ff;
 --acc:#38a9f5;--accink:#04121f;--accsoft:light-dark(#e2f2fd,#0f2a3d);--halo:light-dark(#ffffffe6,#0d1014e6);--me:#0b5cad;--route:#38a9f5;
---mine:light-dark(#1f9d63,#4fd18b);--danger:light-dark(#d93a2b,#ff8a7a);--dangersoft:light-dark(#fdecea,#361c1a);--warn:light-dark(#fff4dc,#2b2416);
+--sky:light-dark(#d9e7f4,#0a1520);--mine:light-dark(#1f9d63,#4fd18b);--danger:light-dark(#d93a2b,#ff8a7a);--dangersoft:light-dark(#fdecea,#361c1a);--warn:light-dark(#fff4dc,#2b2416);
 --shadow:0 1px 2px #0000000f,0 6px 20px #00000014;
 --cond:"Outfit","Barlow Condensed",system-ui,sans-serif;--sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -32,7 +32,17 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 #map{position:fixed;inset:0;touch-action:none}
-#map canvas{width:100%;height:100%;display:block}
+#map{perspective:900px;perspective-origin:50% 0%;overflow:hidden}
+#map canvas{width:100%;height:100%;display:block;transform-origin:50% 100%}
+#map.tilt{background:linear-gradient(var(--sky),var(--bg) 55%)}
+#map.tilt canvas{position:absolute;left:-35%;width:170%;top:-95%;height:195%;transform:rotateX(50deg)}
+#map.tilt::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(var(--sky) 15%,transparent);pointer-events:none}
+.inst{display:flex;gap:12px;align-items:center;background:var(--accsoft);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.inst img{width:40px;height:40px;border-radius:10px;flex:none}.inst span{flex:1;font-size:14px;line-height:1.35}.inst b{display:block;font-size:15px}
+.inst button{flex:none;border:0;background:none;color:var(--mut);font-size:20px;width:36px;height:36px;cursor:pointer}
+.steps{display:grid;gap:10px;margin:6px 0 4px;padding:0;list-style:none;counter-reset:st}
+.steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:st;font-size:15px}
+.steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accink);font:700 14px/28px var(--sans);text-align:center}
 .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none;z-index:3}
 .top>*{pointer-events:auto;max-width:560px;margin:0 auto}
 .search{display:flex;align-items:center;background:var(--card);border-radius:16px;box-shadow:var(--shadow);height:52px;padding:0 6px 0 16px}
@@ -87,7 +97,7 @@ h2{font:650 22px/1.2 var(--sans);margin:0 0 4px;letter-spacing:-.01em;text-wrap:
 .eta span{font-size:14px;color:var(--mut)}
 .end{flex:none;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--dangersoft);color:var(--danger);font:600 16px var(--sans);cursor:pointer;transition:transform .12s}
 .end svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tool{display:grid;justify-items:center;gap:4px;padding:10px 4px;min-height:64px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font:500 13px var(--sans);cursor:pointer;transition:transform .12s}
 .tool.off{color:var(--faint)}
 .dest{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
@@ -151,7 +161,7 @@ body.navon .toast{top:calc(env(safe-area-inset-top) + 124px)}
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-const APP_VERSION='2026.11.25-1333';
+const APP_VERSION='2026.12.26-2059';
 const $=id=>document.getElementById(id);
 try{const th=localStorage.getItem('ent-tema');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
 const cv=$('cv'),ctx=cv.getContext('2d'),body=$('body'),sheet=$('sheet'),q=$('q');
@@ -266,7 +276,7 @@ function fit(list,pad=60,instant){const c=Math.cos(rot),s=Math.sin(rot);
   const rx=(x0+x1)/2,ry=(y0+y1)/2,wx=rx*c+ry*s,wy=-rx*s+ry*c;
   if(instant){sc=ns;place(wx,wy,a.cx,a.cy);draw()}else flyTo(wx,wy,ns,rot)}
 function town(){const c=R.filter(r=>r.loc==='CENTRO'&&r.c===city&&!r.mine),m=a=>a.sort((x,y)=>x-y)[a.length>>1];const mx=m(c.map(r=>r.x)),my=m(c.map(r=>r.y));return c.filter(r=>Math.hypot(r.x-mx,r.y-my)<1100)}
-function viewArea(){const tb=(nav?$('turn'):$('f')).getBoundingClientRect().bottom+8,bot=(sd?sheet.getBoundingClientRect().top:innerHeight-shH(shState))-8;const h=Math.max(120,bot-tb);return{w:W,h,cx:W/2,cy:tb+h/2}}
+function viewArea(){if(tiltOn())return{w:W,h:H,cx:W/2,cy:H*.64};const tb=(nav?$('turn'):$('f')).getBoundingClientRect().bottom+8,bot=(sd?sheet.getBoundingClientRect().top:innerHeight-shH(shState))-8;const h=Math.max(120,bot-tb);return{w:W,h,cx:W/2,cy:tb+h/2}}
 function centerOn(x,y,minSc){flyTo(x,y,minSc?Math.max(sc,minSc):sc,rot)}
 function zoomAt(f,px,py){const p=s2w(px,py);sc=clampS(sc*f);place(p[0],p[1],px,py);draw()}
 function rotateAt(dr,px,py){const p=s2w(px,py);rot=normA(rot+dr);place(p[0],p[1],px,py);draw()}
@@ -275,7 +285,10 @@ function animZoom(f,px,py,ms=260){anim=null;const t0=performance.now();let done=
 /* ---------- desenho ---------- */
 const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;visibility:hidden';document.body.appendChild(probe);
 const col=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color};
-function resize(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
+let view3d=(()=>{try{return localStorage.getItem('ent-3d')!=='0'}catch(e){return true}})();
+const tiltOn=()=>$('map').classList.contains('tilt');
+function setTilt(on){$('map').classList.toggle('tilt',on);resize();if(me&&follow)flyTo(me.x,me.y,on?Math.max(sc,3.2):sc,rot,400)}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,tiltOn()?1.5:3);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
 let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(paint)}
 function paint(){
   raf=0;if(!D||!NX)return;const V=col,now=performance.now();
@@ -353,7 +366,7 @@ function streetRow(st){const nums=st.recs.filter(r=>r.n).map(r=>r.n);const rng=n
 function home(){sel=null;est=null;mark=null;hiWay=null;selStreet=null;
   const rec=recent.map(i=>R[i]).filter(Boolean);
   const sts=S.filter(t=>t.c===city&&t.recs.length).sort((a,b)=>a.disp.localeCompare(b.disp));
-  body.innerHTML=`<p class="kick"><img src="logo-ls.png" alt="" width="27" height="20">Entregas · ${esc(CITIES[city])}</p><h2>Para onde é a entrega?</h2><p class="sub">Digite a rua e o número. No mapa: toque numa casa ou rua, segure o dedo para marcar um ponto, e gire com dois dedos.</p>
+  body.innerHTML=`${showInstCard()?`<div class="inst" data-inst="1" role="button"><img src="icon-192.png" alt=""><span><b>Instale o app no celular</b>Fica na tela inicial, abre em tela cheia e funciona sem internet.</span><button data-instx="1" aria-label="Fechar">×</button></div>`:''}<p class="kick"><img src="logo-ls.png" alt="" width="27" height="20">Entregas · ${esc(CITIES[city])}</p><h2>Para onde é a entrega?</h2><p class="sub">Digite a rua e o número. No mapa: toque numa casa ou rua, segure o dedo para marcar um ponto, e gire com dois dedos.</p>
   ${citySeg()}
   ${rec.length?`<div class="lab">Buscados recentemente</div>${rec.map(r=>rowHTML(r,r.n||'SN')).join('')}`:''}
   <div class="lab">Ruas de ${esc(CITIES[city])} (${sts.length})</div>${sts.map(streetRow).join('')}
@@ -447,7 +460,7 @@ const falaD=m=>fmtD(m).replace(' m',' metros').replace(' km',' quilômetros');
 async function wake(on){try{if(on&&'wakeLock' in navigator)lock=await navigator.wakeLock.request('screen');else if(lock){await lock.release();lock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake(true)});
 function goTo(dest){if(!NX)return;
-  if(!startGPS())return;nav=true;document.body.classList.add('navon');$('srch').hidden=true;$('turn').hidden=false;$('ticon').innerHTML=icon('straight');$('tdist').textContent='GPS';$('ttext').textContent='Procurando seu sinal…';
+  if(!startGPS())return;nav=true;document.body.classList.add('navon');setSheet('custom',Math.min(330,innerHeight*.42));if(view3d)setTilt(true);$('srch').hidden=true;$('turn').hidden=false;$('ticon').innerHTML=icon('straight');$('tdist').textContent='GPS';$('ttext').textContent='Procurando seu sinal…';
   unlockAudio();if(me&&me.acc<200)beginRoute(dest);else{pending=dest;say('Procurando seu sinal de GPS',true)}
   navPanel(dest,null)}
 function beginRoute(dest){const r=route(me.x,me.y,dest);
@@ -473,22 +486,22 @@ function navPanel(dest,info){
   if(!$('navp')){body.innerHTML=`<div id="navp"><div class="navtop"><div class="eta"><b id="n-time">…</b><span id="n-sub">Calculando a rota</span></div>
     <button class="end" data-end="1" aria-label="Encerrar rota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Encerrar</button></div>
     <div class="dest"><i></i><span>até <strong>${esc(dest.label||'o destino')}</strong></span></div>
-    <div class="tools"><button class="tool${voice?'':' off'}" data-voz="1">${vozBtn()}</button><button class="tool" data-fol="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Centralizar</span></button><button class="tool" data-tv="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg><span>Testar voz</span></button></div></div>`;openSheet()}
+    <div class="tools"><button class="tool${voice?'':' off'}" data-voz="1">${vozBtn()}</button><button class="tool" data-fol="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Centralizar</span></button><button class="tool" data-v3="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span id="v3l">${view3d?'3D':'2D'}</span></button><button class="tool" data-tv="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg><span>Testar voz</span></button></div></div>`;openSheet()}
   if(!info)return;const arr=new Date(Date.now()+info.time*1000);
   $('n-time').innerHTML=`${esc(fmtT(info.time))}<small>${esc(fmtD(info.left))}</small>`;
   $('n-sub').textContent=`Chegada às ${String(arr.getHours()).padStart(2,'0')}:${String(arr.getMinutes()).padStart(2,'0')}`}
 function arrive(){const d=rt.dest,side=rt.man[rt.man.length-1].side||'';say(d.pt?`Você chegou ao ponto marcado${side}.`:`Você chegou. Número ${d.n||'sem número'}${side}.`);endNav(false);
   body.innerHTML=`<p class="kick">Entrega</p><h2>Você chegou!</h2><div class="dest"><i></i><span>${esc(d.label||'')}${d.pt?'':''} · a casa fica${esc(side||' aqui')}</span></div>
   <div class="links">${sv(d.la,d.lo)}<button class="btn g" data-home="1">Nova busca</button></div>`;sel=null;est=null;cur=null}
-function endNav(back){nav=false;document.body.classList.remove('navon');rt=null;pending=null;follow=false;wake(false);$('turn').hidden=true;$('srch').hidden=false;try{speechSynthesis.cancel()}catch(e){}
+function endNav(back){nav=false;document.body.classList.remove('navon');setTilt(false);rt=null;pending=null;follow=false;wake(false);$('turn').hidden=true;$('srch').hidden=false;try{speechSynthesis.cancel()}catch(e){}
   if(back){if(sel)showRec(sel);else if(est)showEst(S[est.s],est.n);else if(mark)showPoint(mark.x,mark.y);else home()}draw()}
 
 /* ---------- eventos ---------- */
-body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+body.addEventListener('click',e=>{if(e.target.closest('[data-instx]')){try{localStorage.setItem('ent-instx',String(Date.now()))}catch(x){}home();return}if(e.target.closest('[data-inst]')){showInstall();return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r)showRec(R[+b.dataset.r]);else if(b.dataset.est){const[s,n]=b.dataset.est.split(':');showEst(S[+s],+n)}
   else if(b.dataset.st)showStreet(S[+b.dataset.st]);else if(b.dataset.home){q.value='';$('clr').hidden=true;home();fit(town())}
   else if(b.dataset.go){if(cur)goTo(cur)}else if(b.dataset.end)endNav(true);
-  else if(b.dataset.tv)testVoice();else if(b.dataset.upd){if(newVer)applyUpdate();else checkUpdate(true)}else if(b.dataset.theme)setTheme(b.dataset.theme);else if(b.dataset.city!=null){setCity(+b.dataset.city);if(body.querySelector('h2')&&body.querySelector('h2').textContent==='Configurações')showSettings();else home()}else if(b.dataset.opt)toggleOpt(b.dataset.opt);else if(b.dataset.cfg)showSettings();else if(b.dataset.new)newHouse();else if(b.dataset.edit)editRec(R[+b.dataset.edit]);else if(b.dataset.mine)showMine();
+  else if(b.dataset.v3){view3d=!view3d;try{localStorage.setItem('ent-3d',view3d?'1':'0')}catch(e){}setTilt(view3d);b.querySelector('span').textContent=view3d?'3D':'2D'}else if(b.dataset.tv)testVoice();else if(b.dataset.upd){if(newVer)applyUpdate();else checkUpdate(true)}else if(b.dataset.theme)setTheme(b.dataset.theme);else if(b.dataset.city!=null){setCity(+b.dataset.city);if(body.querySelector('h2')&&body.querySelector('h2').textContent==='Configurações')showSettings();else home()}else if(b.dataset.opt)toggleOpt(b.dataset.opt);else if(b.dataset.cfg)showSettings();else if(b.dataset.new)newHouse();else if(b.dataset.edit)editRec(R[+b.dataset.edit]);else if(b.dataset.mine)showMine();
   else if(b.dataset.wname)editWay(+b.dataset.wname);else if(b.dataset.save)saveForm();else if(b.dataset.cancel)closeForm();else if(b.dataset.del)delForm();
   else if(b.dataset.here){if(me)flyTo(me.x,me.y,Math.max(sc,3),rot);else{startGPS();toast('Procurando seu sinal de GPS…')}}else if(b.dataset.exp)exportCad();else if(b.dataset.imp)$('impf').click();
   else if(b.dataset.ed){const h=CAD.houses.find(x=>x.id===b.dataset.ed);if(h)houseForm(h)}else if(b.dataset.fol){follow=true;if(me)flyTo(me.x,me.y,Math.max(sc,2.4),headUp&&me.hd!=null?-me.hd:rot)}
@@ -573,23 +586,37 @@ $('updb').addEventListener('click',applyUpdate);$('upd').addEventListener('click
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
 setInterval(()=>checkUpdate(false),10*60*1000);setTimeout(()=>checkUpdate(false),2500);
 
+/* ---------- instalar na tela inicial (fácil acesso) ---------- */
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function showInstCard(){if(isStandalone())return false;try{const t=+localStorage.getItem('ent-instx')||0;return Date.now()-t>7*864e5}catch(e){return true}}
+function showInstall(){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;home()});return}
+  const share='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  body.innerHTML=`<p class="kick"><img src="logo-ls.png" alt="" width="27" height="20">Fácil acesso</p><h2>Instalar na tela inicial</h2>
+  <p class="sub">${isIOS?'No iPhone, isso é feito pelo Safari:':'No navegador do celular:'}</p>
+  <ol class="steps">${isIOS?`<li><span>Abra este app no <strong>Safari</strong> (não dentro do Instagram ou WhatsApp).</span></li><li><span>Toque em <strong>☰</strong> ao lado do endereço e depois em <strong>Compartilhar</strong> ${share}.</span></li><li><span>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</span></li><li><span>Toque em <strong>Adicionar</strong>. O ícone <strong>LS</strong> aparece na tela inicial.</span></li>`
+    :`<li><span>Toque no menu <strong>⋮</strong> do navegador.</span></li><li><span>Toque em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</span></li><li><span>Confirme. O ícone <strong>LS</strong> aparece na tela inicial.</span></li>`}</ol>
+  <p class="meta">Depois é só abrir pelo ícone: o app abre em tela cheia, guarda o mapa no celular e se atualiza sozinho.</p>
+  <div class="links" style="margin-top:14px"><button class="btn g" data-home="1">Voltar</button></div>`;openSheet();body.scrollTop=0}
+
 /* ---------- configurações ---------- */
 const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
 const curTheme=()=>document.documentElement.dataset.theme||'auto';
 function setTheme(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('ent-tema',t)}catch(e){}
   document.querySelectorAll('.seg [data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===t)));draw()}
-function toggleOpt(k){if(k==='gps'){autoGps=!autoGps;try{localStorage.setItem('ent-gps',autoGps?'1':'0')}catch(e){}}else if(k==='voz'){voice=!voice;try{localStorage.setItem('ent-voz',voice?'1':'0')}catch(e){}if(voice){unlockAudio();say('Voz ligada',true)}else try{SS&&SS.cancel()}catch(e){}}
+function toggleOpt(k){if(k==='v3'){view3d=!view3d;try{localStorage.setItem('ent-3d',view3d?'1':'0')}catch(e){}}else if(k==='gps'){autoGps=!autoGps;try{localStorage.setItem('ent-gps',autoGps?'1':'0')}catch(e){}}else if(k==='voz'){voice=!voice;try{localStorage.setItem('ent-voz',voice?'1':'0')}catch(e){}if(voice){unlockAudio();say('Voz ligada',true)}else try{SS&&SS.cancel()}catch(e){}}
   else if(k==='hu'){headUp=!headUp;try{localStorage.setItem('ent-hu',headUp?'1':'0')}catch(e){}if(!headUp&&Math.abs(rot)>.02){const a=viewArea(),p=s2w(a.cx,a.cy);flyTo(p[0],p[1],sc,0)}}
-  const b=document.querySelector(`[data-opt="${k}"]`);if(b)b.setAttribute('aria-checked',String(k==='gps'?autoGps:k==='voz'?voice:headUp))}
+  const b=document.querySelector(`[data-opt="${k}"]`);if(b)b.setAttribute('aria-checked',String(k==='v3'?view3d:k==='gps'?autoGps:k==='voz'?voice:headUp))}
 const swRow=(k,on,t,sub)=>`<button class="set" role="switch" aria-checked="${on}" data-opt="${k}"><span class="t">${t}<small>${sub}</small></span><span class="sw"></span></button>`;
 const goRow=(attr,t,sub)=>`<button class="set" ${attr}><span class="t">${t}${sub?`<small>${sub}</small>`:''}</span>${CHEV}</button>`;
 function showSettings(){if(nav)return;sel=null;est=null;mark=null;hiWay=null;selStreet=null;const th=curTheme(),nw=Object.keys(CAD.ways).length;
   body.innerHTML=`<p class="kick"><img src="logo-ls.png" alt="" width="27" height="20">Entregas · ${esc(CITIES[city])}</p><h2>Configurações</h2>
   ${CITIES.length>1?`<div class="sec"><h3>Cidade</h3>${citySeg()}</div>`:''}
   <div class="sec"><h3>Aparência</h3><div class="seg" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join('')}</div></div>
-  <div class="sec"><h3>Navegação</h3><div class="card">${swRow('gps',autoGps,'GPS ao abrir','Já mostra onde você está quando o app abre')}${swRow('voz',voice,'Voz nas instruções','Fala as curvas e a chegada')}${swRow('hu',headUp,'Mapa gira com você','Durante a rota, a frente fica sempre para cima')}${goRow('data-tv="1"','Testar voz','Confere se o celular está falando')}</div></div>
+  <div class="sec"><h3>Navegação</h3><div class="card">${swRow('gps',autoGps,'GPS ao abrir','Já mostra onde você está quando o app abre')}${swRow('voz',voice,'Voz nas instruções','Fala as curvas e a chegada')}${swRow('v3',view3d,'Mapa 3D na rota','Visão inclinada, como nos apps de navegação')}${swRow('hu',headUp,'Mapa gira com você','Durante a rota, a frente fica sempre para cima')}${goRow('data-tv="1"','Testar voz','Confere se o celular está falando')}</div></div>
   <div class="sec"><h3>Meu cadastro</h3><div class="card">${goRow('data-new="1"','Cadastrar casa','Casa que não está no mapa')}${goRow('data-mine="1"','Minhas casas',`${CAD.houses.length} endereço${CAD.houses.length===1?'':'s'} · ${nw} nome${nw===1?'':'s'} de rua`)}${goRow('data-exp="1"','Salvar cópia de segurança','Baixa um arquivo com o seu cadastro')}${goRow('data-imp="1"','Restaurar cópia','Traz de volta um arquivo salvo')}</div></div>
-  <div class="sec"><h3>Sobre</h3><div class="card">${goRow('data-upd="1"','Verificar atualização',`Versão ${esc(APP_VERSION)}`)}<div class="set" style="cursor:default"><span class="t">Dados do mapa<small>${NBASE.toLocaleString('pt-BR')} endereços de ${esc(CITIES.join(' e '))} (IBGE, Censo 2022) · ruas do OpenStreetMap · feito por Leonardo Satin</small></span></div></div></div>
+  <div class="sec"><h3>Sobre</h3><div class="card">${isStandalone()?'':goRow('data-inst="1"','Instalar na tela inicial','Abre como app, em tela cheia')}${goRow('data-upd="1"','Verificar atualização',`Versão ${esc(APP_VERSION)}`)}<div class="set" style="cursor:default"><span class="t">Dados do mapa<small>${NBASE.toLocaleString('pt-BR')} endereços de ${esc(CITIES.join(' e '))} (IBGE, Censo 2022) · ruas do OpenStreetMap · feito por Leonardo Satin</small></span></div></div></div>
   <div class="links" style="margin-top:16px"><button class="btn g" data-home="1">Voltar</button></div>`;
   setSheet(innerHeight>700?'full':'half');body.scrollTop=0;draw()}
 $('cfg').addEventListener('click',showSettings);
