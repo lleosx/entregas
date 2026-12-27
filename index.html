@@ -135,8 +135,10 @@ body.updon:not(.navon) .fab{top:calc(env(safe-area-inset-top) + 150px)}
 #laym button[aria-pressed=true]{background:var(--accsoft);color:var(--ink);font-weight:600}
 #moto{position:fixed;left:0;top:0;z-index:1;pointer-events:none;transform-origin:50% 92%;will-change:transform;filter:drop-shadow(0 6px 8px #0004)}
 #attr{position:fixed;left:8px;z-index:1;font-size:10px;color:var(--mut);background:color-mix(in srgb,var(--card) 70%,transparent);padding:1px 6px;border-radius:6px;pointer-events:none}
+#mic.on{color:#fff;background:var(--danger);animation:micp 1s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--danger) 25%,transparent)}}
 body.navon .toast{top:calc(env(safe-area-inset-top) + 124px)}
-@media(prefers-reduced-motion:reduce){.upd{animation:none}.toast,.btn,.tool,.end{transition:none}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}.upd{animation:none}.toast,.btn,.tool,.end{transition:none}}
 </style>
 </head>
 <body>
@@ -146,7 +148,7 @@ body.navon .toast{top:calc(env(safe-area-inset-top) + 124px)}
     <form class="search" id="f" autocomplete="off">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" inputmode="search" placeholder="Rua e número — ex: Bahia 245" aria-label="Buscar endereço">
-      <button class="ib" type="button" id="clr" aria-label="Limpar" hidden>×</button><button class="ib" type="button" id="cfg" aria-label="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="ib" type="button" id="clr" aria-label="Limpar" hidden>×</button><button class="ib" type="button" id="mic" aria-label="Falar o endereço"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button><button class="ib" type="button" id="cfg" aria-label="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </form>
   </div>
   <div class="upd" id="upd" hidden><span><b>Nova versão disponível</b><small>Toque para atualizar o app</small></span><button id="updb">Atualizar</button></div>
@@ -174,7 +176,7 @@ body.navon .toast{top:calc(env(safe-area-inset-top) + 124px)}
 <div id="attr"></div>
 <script>
 {
-const APP_VERSION='2026.12.26-2116';
+const APP_VERSION='2026.12.26-2125';
 const $=id=>document.getElementById(id);
 try{const th=localStorage.getItem('ent-tema');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
 const cv=$('cv'),ctx=cv.getContext('2d'),body=$('body'),sheet=$('sheet'),q=$('q');
@@ -448,7 +450,7 @@ function estimate(st,num){const same=st.recs.filter(r=>r.n&&r.n%2===num%2);const
   const r=lo||hi;return r?mk(r.x,r.y,r.la,r.lo,r,null):null}
 const sv=(la,lo)=>`<a class="btn g" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">Ver a fachada (Street View)</a>`;
 let cur=null;
-function showRec(r){sel=r;est=null;mark=null;hiWay=null;dropT=performance.now();selStreet=S[r.s];saveRecent(r.i);
+function showRec(r){sel=r;est=null;mark=null;hiWay=null;dropT=performance.now();selStreet=S[r.s];saveRecent(r.i);if(speakPick){speakPick=false;falaEndereco(r)}
   cur={x:r.x,y:r.y,s:r.s,la:r.la,lo:r.lo,n:r.n,key:S[r.s].key,label:addrLine(r)};
   const same=R.filter(o=>o!==r&&Math.abs(o.la-r.la)<1e-6&&Math.abs(o.lo-r.lo)<1e-6);
   body.innerHTML=`<div class="addr"><span class="st">${esc(S[r.s].disp)}</span><span class="nu">${r.n?esc(r.n):'s/n'}${r.mod?' '+esc(r.mod):''}</span></div>
@@ -457,7 +459,7 @@ function showRec(r){sel=r;est=null;mark=null;hiWay=null;dropT=performance.now();
   <div class="links">${sv(r.la,r.lo)}<button class="btn g" data-edit="${r.i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Editar endereço</button><button class="btn g" data-st="${r.s}">Números da rua</button><button class="btn g" data-home="1">Nova busca</button></div>
   ${same.length?`<div class="lab">No mesmo ponto</div>${same.slice(0,6).map(o=>rowHTML(o,o.n||'SN')).join('')}`:''}`;
   openSheet();body.scrollTop=0;centerOn(r.x,r.y,3)}
-function showEst(st,num){const e=estimate(st,num);if(!e)return;est=e;sel=null;mark=null;hiWay=null;dropT=performance.now();selStreet=st;cur=e;
+function showEst(st,num){const e=estimate(st,num);if(!e)return;if(speakPick){speakPick=false;if(voice){unlockAudio();say(`${st.disp}, número ${num}. Posição estimada.`,true)}}est=e;sel=null;mark=null;hiWay=null;dropT=performance.now();selStreet=st;cur=e;
   body.innerHTML=`<div class="addr"><span class="st">${esc(st.disp)}</span><span class="nu">${num}</span></div>
   <div class="note">O nº ${num} não está no cadastro de 2022 (casa nova ou número trocado). O ponto foi estimado ${e.b?`entre o nº ${e.a.n} e o nº ${e.b.n}`:`junto ao nº ${e.a.n}, o mais próximo`}.</div>
   <button class="btn p" data-go="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Iniciar rota até aqui</button>
@@ -563,7 +565,7 @@ body.addEventListener('click',e=>{if(e.target.closest('[data-instx]')){try{local
   else if(b.dataset.ed){const h=CAD.houses.find(x=>x.id===b.dataset.ed);if(h)houseForm(h)}else if(b.dataset.fol){follow=true;cam3=null;if(me)flyTo(me.x,me.y,Math.max(sc,2.4),headUp&&me.hd!=null?-me.hd:rot)}
   else if(b.dataset.voz){voice=!voice;try{localStorage.setItem('ent-voz',voice?'1':'0')}catch(x){}b.innerHTML=vozBtn();b.classList.toggle('off',!voice);if(!voice){try{SS&&SS.cancel()}catch(x){}}else{unlockAudio();say('Voz ligada',true)}}});
 let qt=0;q.addEventListener('input',()=>{touched=true;$('clr').hidden=!q.value;clearTimeout(qt);qt=setTimeout(()=>search(q.value),180)});
-$('f').addEventListener('submit',e=>{e.preventDefault();q.blur();search(q.value);const f=body.querySelector('.row[data-r],.row[data-est]');if(f&&parse(stripCity(q.value).text).num!=null)f.click()});
+$('f').addEventListener('submit',e=>{e.preventDefault();q.blur();search(q.value);const f=body.querySelector('.row[data-r],.row[data-est]');if(f&&parse(stripCity(q.value).text).num!=null){speakPick=true;f.click()}else if(!f&&voice){unlockAudio();say('Não encontrei esse endereço.',true)}});
 $('clr').addEventListener('click',()=>{q.value='';$('clr').hidden=true;home();q.focus()});
 /* gaveta arrastável: baixa, média e alta */
 let shState='half',shPx=0;const shH=st=>{const vh=innerHeight;return st==='custom'?Math.max(90,Math.min(vh*.92,shPx)):st==='mini'?Math.min(150,Math.round(vh*.17)):st==='full'?Math.round(vh*.88):Math.round(vh*.5)};
@@ -708,6 +710,26 @@ function render3d(V,now){
     if(!RM.matches)setTimeout(draw,90)}
   $('needle').style.transform=`rotate(${rot}rad)`;$('cmp').classList.toggle('on',true);
   $('attr').textContent='© colaboradores do OpenStreetMap';$('attr').style.bottom=(innerHeight-sheet.getBoundingClientRect().top+6)+'px';$('moto').hidden=true}
+
+/* ---------- busca falada: fala o endereço e escuta pelo microfone ---------- */
+let speakPick=false;
+const falaNum=n=>n?`número ${n}`:'sem número';
+function falaEndereco(r){if(!voice)return;unlockAudio();const c=cityTag(r.c);say(`${S[r.s].disp}, ${falaNum(r.n)}${r.est?', '+tc(r.est):''}${c?', em '+c:''}.`,true)}
+document.addEventListener('click',e=>{const b=e.target.closest('.row[data-r],.chip[data-r],.row[data-est]');if(b)speakPick=true},true);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function ouvir(){if(!SR){toast('Este navegador não deixa falar a busca. Atualize o iPhone ou use o Safari.');return}
+  if(rec){try{rec.stop()}catch(e){}return}
+  try{try{SS&&SS.cancel()}catch(x){}rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false}catch(e){toast('Não consegui ligar o microfone.');rec=null;return}
+  let last='';$('mic').classList.add('on');toast('Pode falar: rua e número');
+  rec.onresult=ev=>{let t='';for(const x of ev.results)t+=x[0].transcript;last=t.replace(/\bn[úu]mero\b/gi,' ').replace(/\s+/g,' ').trim();q.value=last;$('clr').hidden=!last;search(last)};
+  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('Permita o microfone para o Safari nas configurações do iPhone.');else if(ev.error==='no-speech')toast('Não ouvi nada. Toque e fale de novo.')};
+  rec.onend=()=>{$('mic').classList.remove('on');rec=null;if(!last)return;search(last);
+    const f=body.querySelector('.row[data-r],.row[data-est]');
+    if(f&&parse(stripCity(last).text).num!=null){speakPick=true;f.click()}
+    else if(!f)say('Não encontrei esse endereço.',true);
+    else{const n=body.querySelectorAll('.row').length;say(n===1?'Encontrei 1 resultado.':`Encontrei ${n} resultados. Escolha na lista.`,true)}};
+  try{rec.start()}catch(e){$('mic').classList.remove('on');rec=null;toast('Não consegui ligar o microfone.')}}
+$('mic').addEventListener('click',()=>{unlockAudio();touched=true;ouvir()});
 
 /* ---------- configurações ---------- */
 const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
