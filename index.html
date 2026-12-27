@@ -177,7 +177,7 @@ body.navon .toast{top:calc(env(safe-area-inset-top) + 124px)}
 <div id="attr"></div>
 <script>
 {
-const APP_VERSION='2026.12.26-2104';
+const APP_VERSION='2026.12.26-2109';
 const $=id=>document.getElementById(id);
 try{const th=localStorage.getItem('ent-tema');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
 const cv=$('cv'),ctx=cv.getContext('2d'),body=$('body'),sheet=$('sheet'),q=$('q');
@@ -305,19 +305,23 @@ let base=(()=>{try{return localStorage.getItem('ent-base')||'mapa'}catch(e){retu
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const lon2t=(lo,z)=>(lo+180)/360*2**z,lat2t=(la,z)=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
 const t2lon=(x,z)=>x/2**z*360-180,t2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
+let cartoKey=(()=>{try{return localStorage.getItem('ent-carto')||''}catch(e){return ''}})();
+/* sem chave: mapa do próprio OpenStreetMap (grátis, sem cadastro); com chave grátis da CARTO: visual Voyager */
 function tileURL(z,x,y){if(base==='sat')return`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-  return`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/${isDark()?'dark_all':'voyager'}/${z}/${x}/${y}@2x.png`}
-function getTile(z,x,y,load){const k=base+(isDark()?'d':'l')+z+'/'+x+'/'+y;let t=TC.get(k);if(!t&&load){const img=new Image();t={img,ok:false,bad:false};img.decoding='async';
+  if(cartoKey)return`https://basemaps.cartocdn.com/rastertiles/${isDark()?'dark_all':'voyager'}/${z}/${x}/${y}@2x.png?key=${encodeURIComponent(cartoKey)}`;
+  return`https://tile.openstreetmap.org/${z}/${x}/${y}.png`}
+function getTile(z,x,y,load){const k=base+(cartoKey?'c':'o')+(isDark()?'d':'l')+z+'/'+x+'/'+y;let t=TC.get(k);if(!t&&load){const img=new Image();t={img,ok:false,bad:false};img.decoding='async';
   img.onload=()=>{t.ok=true;draw()};img.onerror=()=>{t.bad=true};img.src=tileURL(z,x,y);TC.set(k,t);if(TC.size>500){const f=TC.keys().next().value;TC.delete(f)}}return t}
 /* desenha o mapa de fundo (ruas, rios, bairros ou satélite) em quadradinhos, no mesmo lugar das ruas do app */
 function drawTiles(X,Y,vx0,vx1,vy0,vy1){const latN=lat0-vy0/KY,latS=lat0-vy1/KY,lonW=vx0/KX+lon0,lonE=vx1/KX+lon0;
   let z=Math.round(Math.log2(40075016*Math.cos(lat0*Math.PI/180)*sc/256))-(tiltOn()?1:0);z=Math.max(3,Math.min(base==='sat'?18:19,z));
   let x0,x1,y0,y1;for(;;){x0=Math.floor(lon2t(lonW,z));x1=Math.floor(lon2t(lonE,z));y0=Math.floor(lat2t(latN,z));y1=Math.floor(lat2t(latS,z));if((x1-x0+1)*(y1-y0+1)<=90||z<=3)break;z--}
-  let need=0,have=0;const wx=lo=>(lo-lon0)*KX,wy=la=>-(la-lat0)*KY;
+  let need=0,have=0;const wx=lo=>(lo-lon0)*KX,wy=la=>-(la-lat0)*KY;const inv=base==='mapa'&&!cartoKey&&isDark();if(inv)try{ctx.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.85)'}catch(e){}
   for(let ty=y0;ty<=y1;ty++)for(let tx2=x0;tx2<=x1;tx2++){need++;const xL=wx(t2lon(tx2,z)),xR=wx(t2lon(tx2+1,z)),yT=wy(t2lat(ty,z)),yB=wy(t2lat(ty+1,z));
     const t=getTile(z,tx2,ty,true);if(t.ok){have++;ctx.drawImage(t.img,X(xL)-.5,Y(yT)-.5,(xR-xL)*sc+1,(yB-yT)*sc+1);continue}
     for(let k=1;k<=4;k++){const pz=z-k,f=2**k,px=Math.floor(tx2/f),py=Math.floor(ty/f),pt=getTile(pz,px,py,false);if(pt&&pt.ok){const sw=pt.img.naturalWidth/f,sx=(tx2-px*f)*sw,sy=(ty-py*f)*sw;
       ctx.drawImage(pt.img,sx,sy,sw,sw,X(xL)-.5,Y(yT)-.5,(xR-xL)*sc+1,(yB-yT)*sc+1);have+=.6;break}}}
+  if(inv)try{ctx.filter='none'}catch(e){}
   tilesOK=need>0&&have/need>.6}
 function setBase(b){base=b;try{localStorage.setItem('ent-base',b)}catch(e){}document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.base===b)));tilesOK=false;draw()}
 /* posição na tela de um ponto do mapa inclinado (3D), para a motinha ficar em pé */
@@ -395,7 +399,7 @@ function paint(){
     if(target.estimated){ctx.setLineDash([4,4]);ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke();ctx.setLineDash([])}}
   const md=meD||me,moto=$('moto'),show3d=!!(md&&nav&&tiltOn());moto.hidden=!show3d;
   if(show3d){const[u,v]=w2s(md.x,md.y),[sx,sy,s3]=proj3d(u,v);const z3=Math.max(.55,Math.min(1.25,s3*1.35));moto.style.transform=`translate(${sx-40}px,${sy-88}px) scale(${z3})`}
-  $('attr').textContent=base==='simples'||!tilesOK?'© OpenStreetMap':base==='sat'?'Imagens © Esri, Maxar, Earthstar Geographics':'© OpenStreetMap © CARTO';$('attr').style.bottom=(innerHeight-sheet.getBoundingClientRect().top+6)+'px';
+  $('attr').textContent=base==='simples'||!tilesOK?'© OpenStreetMap':base==='sat'?'Imagens © Esri, Maxar, Earthstar Geographics':cartoKey?'© OpenStreetMap © CARTO':'© colaboradores do OpenStreetMap';$('attr').style.bottom=(innerHeight-sheet.getBoundingClientRect().top+6)+'px';
   if(md&&!show3d){const me2={...me,...md};const[x,y]=w2s(me2.x,me2.y);ctx.fillStyle='#38a9f533';ctx.beginPath();ctx.arc(x,y,Math.max(14,Math.min(120,me2.acc*sc)),0,7);ctx.fill();
     if(me2.hd!=null){ctx.save();ctx.translate(x,y);ctx.rotate(me2.hd+rot);ctx.fillStyle='#0b5cad';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(9,-6);ctx.lineTo(-9,-6);ctx.closePath();ctx.fill();ctx.restore()}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.fillStyle='#0b5cad';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill()}
@@ -551,7 +555,9 @@ body.addEventListener('click',e=>{if(e.target.closest('[data-instx]')){try{local
   if(b.dataset.r)showRec(R[+b.dataset.r]);else if(b.dataset.est){const[s,n]=b.dataset.est.split(':');showEst(S[+s],+n)}
   else if(b.dataset.st)showStreet(S[+b.dataset.st]);else if(b.dataset.home){q.value='';$('clr').hidden=true;home();fit(town())}
   else if(b.dataset.go){if(cur)goTo(cur)}else if(b.dataset.end)endNav(true);
-  else if(b.dataset.v3){view3d=!view3d;try{localStorage.setItem('ent-3d',view3d?'1':'0')}catch(e){}setTilt(view3d);b.querySelector('span').textContent=view3d?'3D':'2D'}else if(b.dataset.tv)testVoice();else if(b.dataset.upd){if(newVer)applyUpdate();else checkUpdate(true)}else if(b.dataset.base)setBase(b.dataset.base);else if(b.dataset.theme)setTheme(b.dataset.theme);else if(b.dataset.city!=null){setCity(+b.dataset.city);if(body.querySelector('h2')&&body.querySelector('h2').textContent==='Configurações')showSettings();else home()}else if(b.dataset.opt)toggleOpt(b.dataset.opt);else if(b.dataset.cfg)showSettings();else if(b.dataset.new)newHouse();else if(b.dataset.edit)editRec(R[+b.dataset.edit]);else if(b.dataset.mine)showMine();
+  else if(b.dataset.v3){view3d=!view3d;try{localStorage.setItem('ent-3d',view3d?'1':'0')}catch(e){}setTilt(view3d);b.querySelector('span').textContent=view3d?'3D':'2D'}else if(b.dataset.tv)testVoice();else if(b.dataset.upd){if(newVer)applyUpdate();else checkUpdate(true)}else if(b.dataset.base)setBase(b.dataset.base);else if(b.dataset.ckey){body.innerHTML=`<p class="kick">Tipo de mapa</p><h2>Chave da CARTO</h2><p class="sub">Opcional. Sem chave, o app usa o mapa do OpenStreetMap. Com uma chave grátis (pedida em carto.com/basemaps/apikey, chega por e-mail), o mapa fica com o visual Voyager.</p>
+  <div class="form"><label class="field"><span>Chave</span><input id="f-ck" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cartoKey)}" placeholder="cole aqui"></label></div><button class="btn p" data-cksave="1">Salvar</button><div class="links"><button class="btn g" data-cfg="1">Voltar</button></div>`}
+  else if(b.dataset.cksave){cartoKey=$('f-ck').value.trim();try{localStorage.setItem('ent-carto',cartoKey)}catch(x){}TC.clear();tilesOK=false;toast(cartoKey?'Chave salva':'Usando o mapa do OpenStreetMap');showSettings()}else if(b.dataset.theme)setTheme(b.dataset.theme);else if(b.dataset.city!=null){setCity(+b.dataset.city);if(body.querySelector('h2')&&body.querySelector('h2').textContent==='Configurações')showSettings();else home()}else if(b.dataset.opt)toggleOpt(b.dataset.opt);else if(b.dataset.cfg)showSettings();else if(b.dataset.new)newHouse();else if(b.dataset.edit)editRec(R[+b.dataset.edit]);else if(b.dataset.mine)showMine();
   else if(b.dataset.wname)editWay(+b.dataset.wname);else if(b.dataset.save)saveForm();else if(b.dataset.cancel)closeForm();else if(b.dataset.del)delForm();
   else if(b.dataset.here){if(me)flyTo(me.x,me.y,Math.max(sc,3),rot);else{startGPS();toast('Procurando seu sinal de GPS…')}}else if(b.dataset.exp)exportCad();else if(b.dataset.imp)$('impf').click();
   else if(b.dataset.ed){const h=CAD.houses.find(x=>x.id===b.dataset.ed);if(h)houseForm(h)}else if(b.dataset.fol){follow=true;if(me)flyTo(me.x,me.y,Math.max(sc,2.4),headUp&&me.hd!=null?-me.hd:rot)}
@@ -667,7 +673,7 @@ function showSettings(){if(nav)return;sel=null;est=null;mark=null;hiWay=null;sel
   body.innerHTML=`<p class="kick"><img src="logo-ls.png" alt="" width="27" height="20">Entregas · ${esc(CITIES[city])}</p><h2>Configurações</h2>
   ${CITIES.length>1?`<div class="sec"><h3>Cidade</h3>${citySeg()}</div>`:''}
   <div class="sec"><h3>Aparência</h3><div class="seg" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join('')}</div></div>
-  <div class="sec"><h3>Tipo de mapa</h3><div class="seg" role="group" aria-label="Tipo de mapa">${[['mapa','Mapa'],['sat','Satélite'],['simples','Simples']].map(([k,l])=>`<button data-base="${k}" aria-pressed="${base===k}">${l}</button>`).join('')}</div></div>
+  <div class="sec"><h3>Tipo de mapa</h3><div class="seg" role="group" aria-label="Tipo de mapa">${[['mapa','Mapa'],['sat','Satélite'],['simples','Simples']].map(([k,l])=>`<button data-base="${k}" aria-pressed="${base===k}">${l}</button>`).join('')}</div><div class="card" style="margin-top:8px">${goRow('data-ckey="1"','Visual CARTO (opcional)',cartoKey?'Chave salva':'Cole uma chave grátis para o visual Voyager')}</div></div>
   <div class="sec"><h3>Navegação</h3><div class="card">${swRow('gps',autoGps,'GPS ao abrir','Já mostra onde você está quando o app abre')}${swRow('voz',voice,'Voz nas instruções','Fala as curvas e a chegada')}${swRow('v3',view3d,'Mapa 3D na rota','Visão inclinada, como nos apps de navegação')}${swRow('hu',headUp,'Mapa gira com você','Durante a rota, a frente fica sempre para cima')}${goRow('data-tv="1"','Testar voz','Confere se o celular está falando')}</div></div>
   <div class="sec"><h3>Meu cadastro</h3><div class="card">${goRow('data-new="1"','Cadastrar casa','Casa que não está no mapa')}${goRow('data-mine="1"','Minhas casas',`${CAD.houses.length} endereço${CAD.houses.length===1?'':'s'} · ${nw} nome${nw===1?'':'s'} de rua`)}${goRow('data-exp="1"','Salvar cópia de segurança','Baixa um arquivo com o seu cadastro')}${goRow('data-imp="1"','Restaurar cópia','Traz de volta um arquivo salvo')}</div></div>
   <div class="sec"><h3>Sobre</h3><div class="card">${isStandalone()?'':goRow('data-inst="1"','Instalar na tela inicial','Abre como app, em tela cheia')}${goRow('data-upd="1"','Verificar atualização',`Versão ${esc(APP_VERSION)}`)}<div class="set" style="cursor:default"><span class="t">Dados do mapa<small>${NBASE.toLocaleString('pt-BR')} endereços de ${esc(CITIES.join(' e '))} (IBGE, Censo 2022) · ruas do OpenStreetMap · feito por Leonardo Satin</small></span></div></div></div>
